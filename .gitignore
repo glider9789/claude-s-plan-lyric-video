@@ -4,3 +4,5 @@ sheet.jpg
 node_modules/
 __pycache__/
 .env*
+vocals.wav
+timings.json

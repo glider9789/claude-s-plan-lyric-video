@@ -1,4 +1,5 @@
 import numpy as np, wave
+from vocals import MELODY
 SR=44100; B=.625; BAR=2.5; N=int(SR*51); L=np.zeros(N); R=np.zeros(N); rng=np.random.default_rng(4)
 send=np.zeros(N)
 f=lambda m:440*2**((m-69)/12)
@@ -34,23 +35,25 @@ for b in range(20):
         for q in(1,3): add(T+q*B,noise(.22,20),.09,0,.4)
         for e in range(8): add(T+e*B/2,noise(.05,90),.05 if e%2 else .025,.3)
     if b==19: add(T,pluck(74,2.4),.15,0,.8)
-mel={2:[69,71,73,74,73,71],3:[71,69,66,69,66,64],4:[67,69,71,74,71,69],5:[69,71,73,71,69,64],
- 7:[78,None,76,74,None,None],8:[76,74,73,71,69,None],9:[78,None,81,79,None,None],10:[76,74,73,71,73,74],
- 12:[69,71,73,74,73,71],13:[71,74,73,71,69,66],14:[78,None,76,74,None,None],15:[79,78,76,74,76,78],
- 17:[81,None,78,76,74,None],18:[76,78,79,78,76,74],19:[74]}
+mel=MELODY
 for b,ms in mel.items():
     for i,m in enumerate(ms):
         if m:
             hold=1.1 if i+1<len(ms) and ms[i+1] is None else .62
             if b==19: hold=2.2
-            add(b*BAR+i*B*4/6,tone(m,hold*.8,[1,.2,.3,.06,.1],.025,.2,vib=.1),.085,.1,.6)
+            add(b*BAR+i*B*4/6,tone(m,hold*.8,[1,.2,.3,.06,.1],.025,.2,vib=.1),.085 if b==19 else .022,.1,.6)
 w=wave.open('voice.wav');sr=w.getframerate();v=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768
 v=np.interp(np.arange(0,len(v),sr/SR),np.arange(len(v)),v);v/=abs(v).max()
 D=np.ones(N)
 for b in(6,11,16):
     i=int((b*BAR+.6)*SR);D[i:i+len(v)]=.4
 D=np.convolve(D,np.ones(4000)/4000,'same'); D[:4000]=1; D[-4000:]=1
+w=wave.open('vocals.wav');vo=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768
+act=np.convolve(abs(vo),np.ones(4410)/4410,'same');duck=1-.35*np.clip(act/.1,0,1)
+L[:len(vo)]*=duck;R[:len(vo)]*=duck
+band=np.sqrt((L[:len(vo)][act>.02]**2).mean());vg=1.25*band/np.sqrt((vo[act>.02]**2).mean());print('vocal gain',vg)
 L*=D;R*=D;send*=D
+add(0,vo,vg,0,.3)
 for b in(6,11,16):
     add(b*BAR+.6,v,.6,0,.25)
     for k,m in enumerate((81,86)): add(b*BAR+.2+k*.12,pluck(m),.12,0,.5)

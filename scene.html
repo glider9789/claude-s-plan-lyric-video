@@ -35,13 +35,13 @@ function pip(X,Y,s,t,talk,wave){x.save();x.translate(X,Y+Math.sin(t*2.5)*14);x.r
  x.strokeStyle='#ffc93c';x.lineWidth=28;x.beginPath();x.moveTo(-84,2);x.quadraticCurveTo(0,38,86,2);x.stroke();
  x.strokeStyle='#1fb3a8';x.lineWidth=24;x.beginPath();x.moveTo(84,10);if(wave){const a=-1.0+Math.sin(t*13)*.35;x.lineTo(84+Math.cos(a)*85,10+Math.sin(a)*85)}else x.lineTo(130,40);x.stroke();
  x.fillStyle='#fffdf6';x.beginPath();x.moveTo(275,58);x.lineTo(-270,30);x.lineTo(-90,140);x.fill();x.fillStyle='#d5dbf0';x.beginPath();x.moveTo(275,58);x.lineTo(-90,140);x.lineTo(-60,84);x.fill();x.restore()}
-function lyric(txt,lt,t){const ch=txt[0]=='*';if(ch)txt=txt.slice(1);const words=txt.split(' '),size=ch?(txt.length>18?150:180):122;x.textBaseline='alphabetic';
+function lyric(txt,lt,t,ts){const ch=txt[0]=='*';if(ch)txt=txt.slice(1);const words=txt.split(' '),size=ch?(txt.length>18?150:180):122;x.textBaseline='alphabetic';
  x.font=`${ch?900:800} ${size}px "Inter Display"`;
  const lines=[[]],sp=x.measureText(' ').width,total=x.measureText(txt).width,max=!ch&&total>1600?total/2*1.16:1700;let w=0;
  for(const q of words){const m=x.measureText(q).width;if(w+m>max&&lines.at(-1).length){lines.push([]);w=0}lines.at(-1).push([q,w]);w+=m+sp}
- const lh=size*1.12,y0=425-(lines.length-1)*lh/2,out=cl((lt-2.28)/.22),step=1.7/words.length;let n=0;
+ const lh=size*1.12,y0=425-(lines.length-1)*lh/2,out=cl((lt-2.28)/.22);let n=0;
  lines.forEach((ln,l)=>{const last=ln.at(-1),lw=last[1]+x.measureText(last[0]).width;
-  for(const[q,wx]of ln){const st=n*step,k=cl((lt-st)/.28);n++;if(k<=0)continue;const act=lt-st<step+.12;
+  for(const[q,wx]of ln){const st=Math.max(0,ts[n]-.06),nx=ts[n+1]??2.2,k=cl((lt-st)/.2);n++;if(k<=0)continue;const act=lt<nx;
    const m=x.measureText(q).width,X=W/2-lw/2+wx+m/2,Y=y0+l*lh+(1-back(k))*70-out*40+(ch?Math.sin(t*3+n)*10:0);
    x.save();x.globalAlpha=cl(k*2)*(1-out);x.translate(X,Y);const s=mix(.7,1,back(k));x.scale(s,s);x.textAlign='center';
    x.shadowColor='rgba(20,16,60,.75)';x.shadowBlur=28;x.shadowOffsetY=6;x.fillStyle=act?'#ffd84d':'#fffaf0';x.fillText(q,0,0);x.restore()}})}
@@ -56,7 +56,7 @@ function draw(t){const[a,b,d]=sky(t),day=cl((t-32)/14),bar=Math.floor(t/BAR+1e-6
  city(t,0,430,mc(b,a,.35),win,30,day);city(t,1,330,mc(a,'#1a1746',.55-.2*day),win,75,day);city(t,2,200,mc('#0a0b26','#3a2d62',day),win,170,day);
  if(bar<2){const k=ease(t/.8),o=1-cl((t-4.6)/.4);x.save();x.globalAlpha=k*o;x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#fffaf0';x.shadowColor='rgba(20,16,60,.6)';x.shadowBlur=26;
   x.font='900 200px "Inter Display"';x.fillText('Night Shift',W/2,400+(1-k)*50);x.fillStyle='#ffd84d';x.fillText('Sunrise',W/2,600+(1-k)*80);x.restore()}
- if(LY[bar])lyric(LY[bar],lt,t);
+ if(LY[bar])lyric(LY[bar],lt,t,VT[bar]);
  if([6,11,16].includes(bar)){const X=lt<.55?mix(-400,620,ease(lt/.55)):lt>2.17?mix(620,2400,Math.pow((lt-2.17)/.33,2)):620;
   const v=lt-.6,talk=v>0&&v<VD?.25+.75*Math.abs(Math.sin(v*17)):0;pip(X,600,1.45,t,talk,lt>.4&&lt<2.1);
   const s=back((lt-.55)/.25)*(1-cl((lt-2.1)/.1));if(lt>.55&&s>0)bubble(860,440,s*1.1,'Hello Glide!')}
